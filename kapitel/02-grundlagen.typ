@@ -3,7 +3,7 @@
 
 = Grundlagen und Notation
 
-In diesem Kapitel werden wir kurz die für das Verständnis notwendigen Grundlagen wiederholen; eine Kenntnis der Inhalte wird vorausgesetzt. Die verwendete Notation orientiert sich am Lehrbuch "Grundlagen der Theoretischen Informatik" @schulz_grundlagen_2022.
+In diesem Kapitel werden wir kurz die für das Verständnis notwendigen Grundlagen wiederholen; Grundkenntnisse der Inhalte werden jedoch vorausgesetzt. Die verwendete Notation orientiert sich am Lehrbuch "Grundlagen der Theoretischen Informatik" @schulz_grundlagen_2022.
 
 
 #definition(name: "Deterministischer Endlicher Automat")[
@@ -88,7 +88,7 @@ Neben Automaten lassen sich reguläre Sprachen auch kompakt durch ein einzelnes 
     und $(S)^*$
 ]<def-RA>
 
-Die von einem RA $r$ beschriebene Sprache $L(r)$ ist induktiv definiert durch:
+Die von einem RA $R$ beschriebene Sprache $L(R)$ ist induktiv definiert durch:
 
 - $L(emptyset) = emptyset$
 - $L(epsilon) = {epsilon}$
@@ -97,17 +97,34 @@ Die von einem RA $r$ beschriebene Sprache $L(r)$ ist induktiv definiert durch:
 - $L(S dot T) = L(S) dot L(T)$
 - $L(S^*) = L(S)^*$
 
-Zwei RA $S$ und $T$ heißen _äquivalent_, wenn $L(S) = L(T)$ gilt. Wir bezeichnen mit $EQ$ die Menge ${(s,t) | L(s) = L(t)}$.
-
-Zur besseren Lesbarkeit lassen wir den Punkt meist weg und schreiben $a b$
-statt $a dot b$. Außerdem verzichten wir auf unnötige Klammern; dabei bindet
-$*$ stärker als $dot$ und $dot$ stärker als $+$. Weiter verwenden wir für
-einen RA $r$ die Abkürzungen
+Zur besseren Lesbarkeit lassen wir den Punkt meist weg und schreiben $a b$ statt $a dot b$. Außerdem verzichten wir auf unnötige Klammern; dabei bindet $*$ stärker als $dot$ und $dot$ stärker als $+$. Weiter verwenden wir für einen RA $r$ die Abkürzungen
 
 - $a^n$, wobei $a^1 = a, a^2=a a, ...$ 
 - $a^+ = a a^*$
 - $Delta without {a}$, wobei $Delta$ ein beliebiges Alphabet ist
 - für eine Menge ${a_1, dots, a_k} subset.eq Sigma$ die Menge selbst als Abkürzung für $a_1 + dots + a_k$; so stehen etwa $Sigma$ oder $Delta without {a}$ für den RA, der genau ein beliebiges Zeichen aus dieser Menge beschreibt
+
+#definition(name: "Äquivalenz regulärer Ausdrücke")[
+  Zwei RA $S$ und $T$ heißen _äquivalent_, $S equiv T$, wenn $L(S) = L(T)$ gilt. 
+  
+  Wir bezeichnen mit $EQ$ die Menge ${(S,T) | L(S) = L(T)}$.
+]
+Um einen RA zu vereinfachen, können wir die von Brzozowski @brzozowski_derivatives_1964 beschriebenen Regeln anwenden:
+
+#lemma(name: "Vereinfachungsregeln")[
+  Für alle RA $R, S, T$ gilt:
+  + _ACI-Regeln für $+$:_ \
+    $(R + S) + T equiv R + (S + T)$ #h(1fr) (Assoziativität) \
+    $R + S equiv S + R$ #h(1fr) (Kommutativität) \
+    $R + R equiv R$ #h(1fr) (Idempotenz)
+  + _Weitere Vereinfachungen:_ \
+    $R + emptyset equiv R$\
+    $R emptyset equiv emptyset R equiv emptyset$\
+    $R epsilon equiv epsilon R equiv R$\
+    $(R S) T equiv R (S T)$\
+    $(R^*)^* equiv R^*$
+]<lem-vereinfachung>
+
 
 Die _Größe_ $|r|$ eines RA ist die Anzahl seiner Symbole.
 
@@ -125,9 +142,20 @@ Jeder RA $r$ lässt sich in einen NEA mit $O(|r|)$ Zuständen überführen @schu
 // - Verweise (nur Satz + Zitat, kein Beweis)
 //   - RA → ε-NEA mit $O(|r|)$ Zuständen
 //   - NEA → DEA: bis zu $2^n$ Zustände
+
+== TM und NTM
   
 == Platzkomplexität
 // Nur ausführlich, falls nicht im Grundlagenkurs – sonst ein Absatz mit Verweisen
+
+Neben den gängigen Komplexitätsklassen P und NP, für Laufzeit, wird im folgenden PSPACE, für Speicher, eine zentrale Rolle spielen. Wie bei der Zeitkomplexität ist unser Referenzmodell eine Turing Maschine, wir interessieren uns jedoch für den Platzbedarf der von dieser zur berechnung benötigt wird.
+
+#definition[$S_M (w)$ = Anzahl der Zellen des  Arbeitsbandes, die eine TM M auf Eingabe $w in Sigma^*$ nutzt.
+]<def-SM>
+
+Wir messen dann den Platzbedarf einer TM auf einer Eingabe $w in Sigma^*$  der Länge $n=|w|$ als $s_M(n) = max(S_M (w))$. Bei einer NTM betrachten wir analog die max. Anzahl an benutzen Zellen unter allen Pfaden im Berechnungsbaum.
+
+
 - Platzbedarf einer (N)TM: benutzte Bandzellen, bei NTM Maximum über alle Pfade
 - DSPACE, NSPACE, PSPACE, NPSPACE
   - PSPACE
@@ -142,8 +170,4 @@ Jeder RA $r$ lässt sich in einen NEA mit $O(|r|)$ Zuständen überführen @schu
     - Ein Problem das selbst in PSPACE liegt und PSPACE-schwer ist ist Vollständig. 
       - untere und obere Schranke
 
-    
 
-
-
-#todo("präzendenz regeln, klammer regeln, vereinfachungen aci")
