@@ -144,6 +144,8 @@ Jeder RA $r$ lässt sich in einen NEA mit $O(|r|)$ Zuständen überführen @schu
 //   - NEA → DEA: bis zu $2^n$ Zustände
 
 == TM und NTM
+
+#todo[Schreiben]
   
 == Platzkomplexität
 // Nur ausführlich, falls nicht im Grundlagenkurs – sonst ein Absatz mit Verweisen
