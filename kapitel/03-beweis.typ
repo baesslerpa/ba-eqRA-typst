@@ -52,76 +52,87 @@ Da PSPACE unter Komplement abgeschlossen ist, folgt $"EQ" in "PSPACE"$.
 == PSPACE-Schwere
 
 // Intro
-Nun zeigen wir das ein beliebiges Problem $N in$ _PSPACE_ auf _EQ_ reduzierbar ist.
-Wir konstruieren zu einer Eingabe $x$ mit $|x|=n$ einen _RA_ $S$ der Länge $O(n^c)$ über einem nur von $N$ abhängigen Alphabet $Delta$, sodass $L(S)$ genau die Wörter enthält, die ungültige Berechnungshistorien von $N(x)$ sind.
+Sei $A in "PSPACE"$ beliebig. Da PSPACE unter Komplement abgeschlossen ist, gibt es eine DTM $N$ mit Platzschranke $n^c$, die $overline(A)$ entscheidet. Wir konstruieren zu jeder Eingabe $x$ mit $|x| = n$ in Polynomialzeit einen RA $S$ der Länge $O(n^c)$ über einem nur von $N$ abhängigen Alphabet $Delta$, sodass $L(S)$ genau die Wörter enthält, die _keine_ gültige akzeptierende Berechnungshistorie von $N$ auf $x$ sind. Dann gilt:
 
-Akzeptiert $N$ die Eingabe $x$, existiert eine akzeptierende Berechnungshistorie, die nicht in $L(S)$ liegt, also $L(S) != Delta^*$. \
+$ x in.not A &<=> N "akzeptiert" x \
+  &<=> "es gibt eine akzeptierende Berechnungshistorie" w "von" N "auf" x \
+  &<=> exists w in Delta^*: w in.not L(S) \
+  &<=> L(S_x) != Delta^* $
 
+Also $x in A <=> (S, Delta^*) in "EQ"$. Die Abbildung $x |-> (S, Delta^*)$ ist damit eine Polynomialzeit-Reduktion $A <=_p "EQ"$. Da $A$ beliebig war, ist EQ PSPACE-schwer.
 
-$x in L(N) &<=> N(x) "akzeptiert" \
-&<=> "es gibt einen akzeptierenden Berechnungspfad" w "für" N(x) \
-&<=> exists w in Delta^*: w in.not L(S) \
-&<=> L(S) != Delta^*$
-
-Akzeptiert $N$ die Eingabe nicht, ist kein Wort eine gültige akzeptierende Berechnungshistorie, also $L(S) = Delta^*$. Somit gilt $x in.not L(N) <=> (S_x, Delta^*) in$ EQ.
-
-Da $N$ beliebig ist, ist EQ PSPACE-Schwer.
-Die Reduktion zeigt ausserdem, dass _EQ_ schon PSPACE-schwer ist, wenn einer der Ausdrücke fest $Delta^*$ ist.
+Die Reduktion zeigt außerdem, dass EQ bereits PSPACE-schwer ist, wenn einer der beiden Ausdrücke fest $Delta^*$ ist.
 
 // Annahmen
 
-Im folgenden gehen wir davon aus das N eine 1-Band DTM mit polynomielem Platzbedarf ist, die nach erreichen eines Akzeptierenden Zustands ihres Programmes ihr Band komplett löscht und den Kopf in die Startposition bringt.
+Im Folgenden sei $N$ eine deterministische 1-Band-TM mit einseitig unendlichem Band, Bandalphabet $Gamma$, Zustandsmenge $Q$ und Platzschranke $n^c$. O. B. d. A. löscht $N$ ihr Band und fährt den Kopf an den linken Rand, bevor sie in den einzigen akzeptierenden Zustand $q_"acc"$ übergeht. Jede DTM lässt sich so umbauen, ohne dass sich der Platzbedarf mehr als polynomial ändert. Dadurch gibt es genau eine akzeptierende Endkonfiguration, nämlich $(q_"acc", ⊔) ⊔^(n^c - 1)$.
 
-Den Zustand $a_i$ von N zu einem bestimmten Zeitpunkt $i$ codieren wir als Wort über dem Alphabet $Delta$ in der Form $w_l (q, w_a) w_r$, wobei $q$ der aktuelle Zustand ist und $w_a$ das Zeichen unter dem Kopf (wobei $(q,w_a) in Q times Sigma$ ein einzelnes Zeichen ist) und $w_l, w_r$ das Band Links bzw. Rechts vom Kopf bezeichnet, wie beispielhaft in @fig-tm-ex zu sehen ist.
+Eine Konfiguration $alpha_i$ von $N$ zum Zeitpunkt $i$ codieren wir als Wort $w_l (q, b) w_r$ der Länge $n^c$. Dabei ist $q$ der aktuelle Zustand, $b$ das Zeichen unter dem Kopf, und $w_l$ bzw. $w_r$ sind der Bandinhalt links bzw. rechts vom Kopf, rechts mit Blanks auf Gesamtlänge $n^c$ aufgefüllt. Das Paar $(q, b) in Q times Gamma$ fassen wir als ein einzelnes Zeichen auf. @fig-tm-ex zeigt ein Beispiel.
 
-#figure( image("/Bilder/tmNexample.png"),
-caption: [Die TM erkennt ob die Eingabe eine ungerade Anzahl an $a$ besteht und löscht dann ihr Band. Rechts sieht man den dazugehörigen Verlauf.]
+#figure(image("/Bilder/tmNexample.png"),
+  caption: [Die TM prüft, ob die Eingabe aus einer ungeraden Anzahl von $a$ besteht, und löscht dann ihr Band. Das $x$ markiert den linken Rand. Rechts der zugehörige Verlauf.]
 )<fig-tm-ex>
 
+Eine vollständige Berechnungshistorie codieren wir als $\# alpha_0 \# alpha_1 \# dots \# alpha_t \#$ in chronologischer Reihenfolge, beginnend mit der Startkonfiguration. Das Trennsymbol $\#$ kommt in $Gamma$ nicht vor. Insgesamt arbeiten wir also über dem Alphabet $Delta = Gamma union (Q times Gamma) union {\#}$.
 
-Einen kompletten Berechnungsverlauf codieren wir beginnend bei der Startkonfiguration, in chronologischer Reihenfolge mit $\# a_0\# a_1 \# ... \# a_t \#$, wobei $\#$ ein spezielles Trennsymbol ist, das nicht im Arbeitsalphabet der Maschine vorkommt.
-
-Ein Berechnungsverlauf für @fig-tm-ex sieht dann wie folgt aus: $ \#(q_0,a)a a⊔\#x(q_1,a)a⊔\#x⊔(q_2,a)⊔\# \ x⊔⊔(q_1,⊔)\#x⊔(q_3,⊔)⊔\#x(q_3,⊔)⊔⊔\#(q_3,x)⊔⊔⊔\#(q_a,⊔)⊔⊔⊔\# $
+Für @fig-tm-ex mit Eingabe $a a a$ ergibt sich die Historie
+$ \#(q_0,a)a a⊔\#x(q_1,a)a⊔\#x⊔(q_2,a)⊔\# \
+  x⊔⊔(q_1,⊔)\#x⊔(q_3,⊔)⊔\#x(q_3,⊔)⊔⊔\#(q_3,x)⊔⊔⊔\#(q_a,⊔)⊔⊔⊔\# $
 
 // Reduktion
-Nun geben wir die Reduktion $f: N(x) -> R A$ an. Da es allgemein sehr schwierig ist, einen korrekten Verlauf mit einem RA zu erkennen, ohne den korrekten Verlauf zu kennen, wollen wir stattdessen einen Ausdruck erhalten, der alle unzulässigen Läufe erkennt. Regeln mit denen wir ungültige Läufe erkennen, lassen sich relativ einfach direkt aus dem Programm von N ableiten.
 
-Der resultierende Ausdruck besteht aus mehreren Teilausdrücken $S = S_0 + S_1 + S_2 + S_3$, die verschiedene Fehlertypen erkennen. Teilausdruck $S_0$ erkennt syntaktische Fehler, wie Verläufe die nicht mit $\#$ beginnen oder enden, bei denen eine Konfiguration im Verlauf zu kurz oder zu lang ist, 
+Wir geben nun die Reduktion $f: x |-> (S_x, Delta^*)$ an. Statt der gültigen akzeptierenden Berechnungshistorie beschreiben wir alle Wörter, die _keine_ solche Historie sind. Das hat zwei Gründe: Eine gültige Historie muss alle Bedingungen gleichzeitig erfüllen, wofür reguläre Ausdrücke keinen Schnitt zur Verfügung stellen. Eine ungültige verletzt dagegen mindestens eine Bedingung, und diese Vereinigung lässt sich direkt mit $+$ ausdrücken. Außerdem ist jede Verletzung lokal und damit durch einen kurzen Ausdruck beschreibbar, während die gültige Historie selbst exponentiell lang sein kann. Bildlich gesprochen beschreiben wir also nicht die Nadel im Heuhaufen, sondern das Heu. Ob der Heuhaufen eine Nadel enthält, ist dann genau die Frage, ob $L(S_x) != Delta^*$ gilt.
 
 
-- Idee: Ausdruck beschreibt alle Wörter, die KEIN akzeptierender Lauf sind
-- Kodierung von Berechnungsverläufen
-  - Annahmen: DTM, Platz p(n), feste Konfigurationslänge, Δ
-  - Beispiel @fig-tm-ex
-- Konstruktion von $s_x = s_0+ s_1 + s_2 + s_3$
-  - Intuition: Vereinigung = "Raten" der Fehlerstelle
-- Korrektheit: x ∈ L ⟺ L(s_x) ≠ $Δ*$
-- Größe & Polynomialzeit (Tabelle)
-- Komplement-Schritt ⇒ EQ PSPACE-schwer
-- Bemerkung: mit Quadrierung → EXPSPACE (Meyer/Stockmeyer 1972)
+Der Ausdruck setzt sich aus vier Teilausdrücken $S_x = S_0 + S_1 + S_2 + S_3$ zusammen, die jeweils eine Fehlerart beschreiben. Da alle Wörter mit falscher Form bereits in $L(S_0)$ liegen, dürfen sich $S_1$ bis $S_3$ auf solchen Wörtern beliebig verhalten.
 
-a
-- Beliebige TM $N$ aus PSPACE
-- Reduktion von N auf M wobei M $"EQ"_"RA"$ erkennt
-- Berechnungsverläufe werden Codiert
-  - Hier beispiel von TM zeigen und wie man codiert
-- Was zeigen wir
-  - Wird nicht direkt gezeigt sondern:
-    - ausdruck erkennt alle ungültigen Läufe
-    - und test ist hardcodiert $L(s) = L(Sigma^*)$
-      - wenn das gleich ist sind alle Läufe verwerfend
+$S_0$ beschreibt alle Wörter, die nicht die Form $\# alpha_0 \# alpha_1 \# dots \# alpha_t \#$ haben, also nicht in $(\# Delta^(n^c))^* \#$ liegen, oder in denen eine Konfiguration kein oder mehr als ein Zeichen aus $Q times Gamma$ enthält.
 
-- Wie wird der Ausdruck $s$ gebaut
-  - $s_0$ erkennt alle Syntaktischen Fehler
-  - $s_1$ erkennt falschen Start
-  - $s_2$ erkennt falsches Ende
-  - $s_3$ erkennt falsche Übergänge
-  - $s = s_0 + s_1 + s_2 + s_3$
-  - manche Ausdrücke finden selbe Fehler, ist aber kein Problem
-  - hier würde ich gerne irgendwie aufdröseln wie lange das ist und wie stark das wächst
-- Dann muss M nichtdeterminsitisch raten
-  - es gibt hier also zwei Arten von nicht determinimus
-    - TM ist nichtdeterministisch sie rät also wenn es einen akzept. berechnungspfad gäbe den richtigen
+$S_1$ beschreibt alle Wörter, die nicht mit der Startkonfiguration beginnen. Diese ist eindeutig, da $N$ im Startzustand $q_0$ mit der Eingabe $x$ auf dem Band beginnt. Im Beispiel aus @fig-tm-ex ist das $\#(q_0,a)a a⊔\#$. Ein Wort beginnt genau dann nicht so, wenn es an einer der $n^c + 2$ Positionen abweicht oder zu kurz ist. Das lässt sich als Summe von $O(n^c)$ Termen der Form $Delta^(j-1) (Delta - {b_j}) Delta^*$ schreiben.
+
+$S_2$ beschreibt analog alle Wörter, die nicht mit der akzeptierenden Endkonfiguration enden. Diese ist eindeutig, da $N$ vor dem Akzeptieren ihr Band löscht und den Kopf an den linken Rand fährt. Im Beispiel ist das $\#(q_a,⊔)⊔⊔⊔\#$.
+
+$S_3$ beschreibt schließlich alle Wörter, in denen ein Übergang zwischen zwei aufeinanderfolgenden Konfigurationen nicht der Übergangsfunktion von $N$ entspricht. Da $N$ pro Schritt nur das Zeichen unter dem Kopf ändert und den Kopf um höchstens eine Zelle bewegt, ist das Zeichen an Position $j$ von $alpha_(i+1)$ durch die Zeichen an den Positionen $j-1$, $j$, $j+1$ von $alpha_i$ eindeutig bestimmt. Im Wort liegen diese beiden Stellen genau $n^c + 1$ Zeichen auseinander. Für jede der konstant vielen unzulässigen Kombinationen aus einem Tripel $b_1 b_2 b_3$ und einem Folgezeichen $d$ enthält $S_3$ einen Term $Delta^* b_1 b_2 b_3 Delta^(n^c - 1) d Delta^*$.
+
+Jeder Teilausdruck hat polynomiale Länge in $n$ und lässt sich direkt aus $x$ und der Beschreibung von $N$ in Polynomialzeit erzeugen. Insgesamt gilt
+
+$L(S_x) = {w in Delta^* | w "ist keine gültige akzeptierende Berechnungshistorie von" N "auf" x}$
+
+
+
+// - Idee: Ausdruck beschreibt alle Wörter, die KEIN akzeptierender Lauf sind
+// - Kodierung von Berechnungsverläufen
+//   - Annahmen: DTM, Platz p(n), feste Konfigurationslänge, Δ
+//   - Beispiel @fig-tm-ex
+// - Konstruktion von $s_x = s_0+ s_1 + s_2 + s_3$
+//   - Intuition: Vereinigung = "Raten" der Fehlerstelle
+// - Korrektheit: x ∈ L ⟺ L(s_x) ≠ $Δ*$
+// - Größe & Polynomialzeit (Tabelle)
+// - Komplement-Schritt ⇒ EQ PSPACE-schwer
+// - Bemerkung: mit Quadrierung → EXPSPACE (Meyer/Stockmeyer 1972)
+
+// a
+// - Beliebige TM $N$ aus PSPACE
+// - Reduktion von N auf M wobei M $"EQ"_"RA"$ erkennt
+// - Berechnungsverläufe werden Codiert
+//   - Hier beispiel von TM zeigen und wie man codiert
+// - Was zeigen wir
+//   - Wird nicht direkt gezeigt sondern:
+//     - ausdruck erkennt alle ungültigen Läufe
+//     - und test ist hardcodiert $L(s) = L(Sigma^*)$
+//       - wenn das gleich ist sind alle Läufe verwerfend
+
+// - Wie wird der Ausdruck $s$ gebaut
+//   - $s_0$ erkennt alle Syntaktischen Fehler
+//   - $s_1$ erkennt falschen Start
+//   - $s_2$ erkennt falsches Ende
+//   - $s_3$ erkennt falsche Übergänge
+//   - $s = s_0 + s_1 + s_2 + s_3$
+//   - manche Ausdrücke finden selbe Fehler, ist aber kein Problem
+//   - hier würde ich gerne irgendwie aufdröseln wie lange das ist und wie stark das wächst
+// - Dann muss M nichtdeterminsitisch raten
+//   - es gibt hier also zwei Arten von nicht determinimus
+//     - TM ist nichtdeterministisch sie rät also wenn es einen akzept. berechnungspfad gäbe den richtigen
 
 
 == Folgerungen
