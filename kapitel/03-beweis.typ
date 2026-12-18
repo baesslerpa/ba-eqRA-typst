@@ -139,7 +139,6 @@ $L(S_x) = {w in Delta^* | w "ist keine gültige akzeptierende Berechnungshistori
 - Universalität, NFA-Äquivalenz, Inklusion PSPACE-vollständig
 
 
-== Zweiter teil
 
 
 
