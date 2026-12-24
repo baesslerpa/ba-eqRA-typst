@@ -185,8 +185,7 @@ Beide Ausdrücke beschreiben $a^*$, der minimale DEA hat also einen Zustand, der
 
 
 
-
-// - Endlichkeit mod ACI, nicht minimal
+// 
 // - Verbindung zu Myhill-Nerode\
 //     Ableitung: $D_a(L) = { w | a w in L }$\
 //     MN-Relation: $u =_L v <=> forall w : (u w in L <=> v w in L)$\
@@ -201,8 +200,62 @@ Beide Ausdrücke beschreiben $a^*$, der minimale DEA hat also einen Zustand, der
 //       - für jeden Zustand und Zeichen gibt es genau einen Folgezustand, also vollständig und determ.
 //     - brauchen aber Vereinfachungs-Regeln, sonst kann Automat unendlich groß werden
 
-== Hopcroft-Karp auf Ableitungen     
+== Hopcroft-Karp auf Ableitungen
 // Basis, Union-Find, Zeuge, Bezug Almeida 2009
+
+Wir werden nun einen exakten Test betrachten, mit dem wir die Äquivalenz zweier Automaten feststellen können. 
+Der HK-Algorithmus wurde 1971 von Hopcroft und Karp @hopcroft_linear_1971 vorgestellt und arbeitet auf DEA. 
+2009 stellten Almeida, Moreira und Reis @almeida_testing_2009 den HKi-Algorithmus eine verfeinerte Variante von HK vor, die sich direkt auf Ableitungsautomaten anwenden lässt. Ein weiterer Unterschied ist das bei HK erst am Ende der Ausführung prüft ob ungleiche Zustände gefunden wurden, HKi macht dies bereits zu Laufzeit und bricht ab wenn ein Widerspruch gefunden wurde ohne zusätzliche Paare zu prüfen. Wir werden daher nur die HKi Variante genauer betrachten. 
+
+// Grundidee
+Im Kern nutzt der Algorithmus eine Union-Find-Datenstruktur und durchläuft damit Paare von Zuständen beider Ausdrücke $S, T$ parallel. Man beginnt mit der Annahme, dass die beiden Startzustände $p_0, q_0$ äquivalent sind und vereinigt sie zu einer Menge. Danach bauen wir, wie bereits beschrieben, die Ableitungsautomaten beider Ausdrücke Zeichen für Zeichen auf. Jeder neu entdeckte Zustand bildet zunächst eine eigene Menge.
+
+
+#todo[stimmt noch nicht ganz hier, p' und q': nochmal drübergehen]
+Dabei sei $Sigma$ die Menge der Zeichen, die in $S$ oder $T$ vorkommen; für alle anderen Zeichen sind beide Ableitungen $emptyset$ und liefern keinen Widerspruch. 
+Für jedes Paar $(p, q)$, das wir als Nächstes untersuchen, und jedes Zeichen $a in Sigma$ betrachten wir die Folgezustände $p' = D_a (p)$ und $q' = D_a (q)$. 
+Liegen sie in verschiedenen Mengen, nehmen wir an, dass sie äquivalent sind, vereinigen ihre Mengen und untersuchen das Paar $(p', q')$ später weiter. 
+Finden wir einen Widerspruch, also ein Paar $p_i, q_i$ mit $eps(p_i) != eps(q_i)$, brechen wir die Suche ab.
+Durch eine kleine Anpassung ist es zusätzlich möglich einen Zeugen mit auszugeben, wie wir später in @sec-impl-hk genauer betrachten werden.
+
+Auf DEA ist der Algorithmus nahezu linear in der Anzahl der Zustände. 
+Da der Ableitungsautomat aber exponentiell groß werden kann, hat er auf RA zwar eine exponentielle Worst-Case-Laufzeit, bricht aber ab, sobald ein Unterschied gefunden ist. 
+Damit hat er in der Praxis meist deutlich bessere Laufzeiten, im besten Fall sogar $Omega(1)$.
+
+// Im Detail
+
+Nehmen wir zunächst die Operationen `UNION` zum Vereinigen von zwei Mengen und `FIND` zum finden eines Repräsentanten  als gegeben hin. 
+
+
+#algo(title: "HKi", parameters: ("S", "T"),
+  stroke: .5pt + gray,
+  keywords: ("UNION", "PUSH", "FIND", "while", "if", "return", "for"),
+  indent-guides: .5pt + gray,
+)[
+  S = $emptyset$ #comment[aaa] \
+  $p_0 = S, q_0 = T$ \
+  UNION($p_0$,$q_0$) \
+  PUSH(S, $(p_0, q_0)$) \
+  \
+  while (p,q) = POP(S): #i\
+    if $eps(p) != eps(q)$: return False \
+    for $a in Sigma $: #i \
+      $p'$ = FIND($D_a (p)$) \
+      $q'$ = FIND($D_a (q)$) \
+
+      if $p' != q'$: #i \
+        UNION($p'$, $q'$) \
+        PUSH(S, $(p', q')$) 
+        #d #d #d \
+  return True
+  
+  
+]
+
+
+
+
+...
 
 - Hoppcroft-Karp Algorithmus
   - ist zunächst ein exakter Test und meistens sehr schnell
@@ -214,42 +267,9 @@ Beide Ausdrücke beschreiben $a^*$, der minimale DEA hat also einen Zustand, der
       - early return und mit Ableitungen
     - Anpassung für unsere App
       - zeuge mit ausgeben
-  - Bisher haben wir nur betrachtet wie man Gleichheit zwischen zwei Ausdrücken zeigen kann, aber nicht wie man Algorithmisch auswerten kann ob ein Wort von einem Ausdruck erkannt wird
-  - Ableitungen sind hier ein einfacher weg
-    - Liste der Ableitungsregeln
-      - meiste Regeln sind einfach zu verstehen auf die Plus regeln etwas mehr eingehen
-    - $epsilon(r)$ Funktion
-    - Bsp. auf einfachen RA angewendet
-
-== Der Ableitungsautomat           
-- Endlichkeit mod ACI, nicht minimal
-- Verbindung zu Myhill-Nerode\
-    Ableitung: $D_a(L) = { w | a w in L }$\
-    MN-Relation: $u =_L v <=> forall w : (u w in L <=> v w in L)$\
-    daher: $u =_L v <=>D_u(L) = D_v(L)$
-- Endlichkeits-Satz mod ACI
-    - TH 4.3 aus Brozowski
-    - Folgerung: mein Suchbaum muss höchsten $d_R-1$ tief gehen damit ich alles zustände gefunden haben
-- Ableitungsautomat
-    - Man kann onthefly einen Automaten erzeugen wenn man die Ableitungen nimmt und spart sich eine Umwandlung
-    - ergibt einen DEA
-      - Zustände sind die Ableitungen
-      - für jeden Zustand und Zeichen gibt es genau einen Folgezustand, also vollständig und determ.
-    - brauchen aber Vereinfachungs-Regeln, sonst kann Automat unendlich groß werden
-
-== Hopcroft-Karp auf Ableitungen     
-// Basis, Union-Find, Zeuge, Bezug Almeida 2009
-
-- Hoppcroft-Karp Algorithmus
-  - ist zunächst ein exakter Test und meistens sehr schnell
-  - Ablauf des Algorithmus
-    - zunächst der baisc algo
-      - initiale Annahme
-      - Union-Find Algo
-    - dann mit der Verbesserung
-      - early return und mit Ableitungen
-    - Anpassung für unsere App
-      - zeuge mit ausgeben
 
 
 
+
+
+s
